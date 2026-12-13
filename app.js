@@ -2,6 +2,7 @@
 // Hesap yapan her şey src/takvim.js içinde (saf fonksiyonlar, testli).
 import {
   CALISMA,
+  OGLE_ARASI,
   DURUMLAR,
   dakikaya,
   saateCevir,
@@ -287,6 +288,11 @@ function takvimiCiz() {
     if (kapali) {
       sutun.append(ogeOlustur('span', 'kapali-yazi', 'Kapalı'));
     } else {
+      // Öğle arası: taralı bir şerit
+      const ogle = ogeOlustur('div', 'ogle-arasi', 'Öğle arası');
+      ogle.style.top = `${(dakikaya(OGLE_ARASI.baslangic) - dakikaya(CALISMA.acilis)) * PPD}px`;
+      ogle.style.height = `${(dakikaya(OGLE_ARASI.bitis) - dakikaya(OGLE_ARASI.baslangic)) * PPD}px`;
+      sutun.append(ogle);
       // Boş yere tıklayınca o saate yeni randevu
       sutun.addEventListener('click', (olay) => {
         if (olay.target !== sutun && !olay.target.classList.contains('gecmis')) return;
