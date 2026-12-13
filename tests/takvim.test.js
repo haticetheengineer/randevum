@@ -110,7 +110,7 @@ describe('cakisanRandevu', () => {
 describe('randevuGecerliMi', () => {
   const baglam = { randevular, simdi };
   it('boş saate randevuyu kabul eder', () => {
-    expect(randevuGecerliMi(yeni('13:00', '13:45'), baglam).gecerli).toBe(true);
+    expect(randevuGecerliMi(yeni('14:00', '14:45'), baglam).gecerli).toBe(true);
   });
   it('çakışmada kimle çakıştığını söyler', () => {
     const k = randevuGecerliMi(yeni('11:30', '12:00'), baglam);
@@ -139,7 +139,7 @@ describe('randevuGecerliMi', () => {
 describe('bosSaatler', () => {
   it('dolu saatleri ve kapanıştan taşanları çıkarır', () => {
     const saatler = bosSaatler(GUN, 1, 45, randevular, simdi);
-    expect(saatler.slice(0, 4)).toEqual(['09:00', '09:15', '12:30', '12:45']);
+    expect(saatler.slice(0, 4)).toEqual(['09:00', '09:15', '14:00', '14:15']);
     expect(saatler.includes('10:00')).toBe(false);
     expect(saatler.at(-1)).toBe('18:15');
   });
@@ -217,5 +217,23 @@ describe('sıradaki ve kalan süre', () => {
     expect(kalanSureYaz(tarihSaat(GUN, '10:00'), tarihSaat(GUN, '09:35'))).toBe('25 dk sonra');
     expect(kalanSureYaz(tarihSaat(GUN, '11:10'), tarihSaat(GUN, '10:00'))).toBe('1 sa 10 dk sonra');
     expect(kalanSureYaz(tarihSaat(GUN, '12:00'), tarihSaat(GUN, '10:00'))).toBe('2 sa sonra');
+  });
+});
+
+
+describe('öğle arası', () => {
+  it('öğle arasına taşan randevuyu reddeder', () => {
+    const k = randevuGecerliMi(yeni('12:30', '13:15', 3), { randevular, simdi });
+    expect(k.hata).toBe('13:00–14:00 öğle arası, randevu verilmez.');
+  });
+  it('öğle arasından hemen önce biten randevuyu kabul eder', () => {
+    expect(randevuGecerliMi(yeni('12:15', '13:00', 3), { randevular, simdi }).gecerli).toBe(true);
+  });
+  it('öğle arasında boş saat göstermez', () => {
+    const saatler = bosSaatler(GUN, 3, 30, [], simdi);
+    expect(saatler.includes('12:30')).toBe(true);
+    expect(saatler.includes('12:45')).toBe(false);
+    expect(saatler.includes('13:30')).toBe(false);
+    expect(saatler.includes('14:00')).toBe(true);
   });
 });
