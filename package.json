@@ -18,6 +18,7 @@
   "build": {
     "appId": "tr.edu.kapadokya.randevum",
     "productName": "Randevum",
+    "icon": "build/icon.png",
     "files": [
       "index.html",
       "style.css",
