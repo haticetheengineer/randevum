@@ -3,6 +3,7 @@
 
 export const CALISMA = { acilis: '09:00', kapanis: '19:00', adim: 15 };
 export const KAPALI_GUNLER = [0]; // 0 = Pazar
+export const OGLE_ARASI = { baslangic: '13:00', bitis: '14:00' };
 export const DURUMLAR = { bekliyor: 'Bekliyor', geldi: 'Geldi', gelmedi: 'Gelmedi', iptal: 'İptal' };
 
 // ================= Saat ve tarih yardımcıları =================
@@ -98,6 +99,12 @@ export function telefonYaz(metin) {
  * İki zaman aralığı çakışıyor mu? Aralıklar [başlangıç, bitiş) biçimindedir:
  * 10:00-10:30 ile 10:30-11:00 çakışmaz (biri bitince öteki başlar).
  */
+
+/** Verilen zaman aralığı öğle arasına denk geliyor mu? */
+export function ogleArasinaDenkMi(tarih, baslangic, bitis) {
+  const ogle = { baslangic: tarihSaat(tarih, OGLE_ARASI.baslangic), bitis: tarihSaat(tarih, OGLE_ARASI.bitis) };
+  return cakisiyorMu({ baslangic, bitis }, ogle);
+}
 export function cakisiyorMu(a, b) {
   return new Date(a.baslangic) < new Date(b.bitis) && new Date(b.baslangic) < new Date(a.bitis);
 }
@@ -137,7 +144,9 @@ export function randevuGecerliMi(yeni, { randevular, simdi, haricId = null }) {
   if (basDk < dakikaya(CALISMA.acilis) || bitDk > dakikaya(CALISMA.kapanis)) {
     return { gecerli: false, hata: `Randevu ${CALISMA.acilis} ile ${CALISMA.kapanis} arasında olmalı.` };
   }
-
+  if (ogleArasinaDenkMi(gun, bas, bit)) {
+    return { gecerli: false, hata: `${OGLE_ARASI.baslangic}–${OGLE_ARASI.bitis} öğle arası, randevu verilmez.` };
+  }
   const cakisan = cakisanRandevu(yeni, randevular, haricId);
   if (cakisan) {
     return {
@@ -167,6 +176,7 @@ export function bosSaatler(tarih, calisanId, sureDk, randevular, simdi, haricId 
     const baslangic = tarihSaat(tarih, saateCevir(dk));
     if (baslangic < simdi) continue;
     const bitis = new Date(baslangic.getTime() + sureDk * 60000);
+    if (ogleArasinaDenkMi(tarih, baslangic, bitis)) continue;
     if (!cakisanRandevu({ calisan_id: calisanId, baslangic, bitis }, randevular, haricId)) sonuc.push(saateCevir(dk));
   }
   return sonuc;
