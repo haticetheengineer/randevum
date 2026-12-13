@@ -439,3 +439,15 @@ input[type="date"] { color-scheme: light dark; }
 @media (max-width: 1180px) {
   .ozet { display: none; }
 }
+/* Öğle arası şeridi */
+.ogle-arasi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(135deg, var(--cizgi) 0 6px, transparent 6px 12px);
+  color: var(--soluk);
+  font-size: 12px;
+  font-weight: 600;
+}
